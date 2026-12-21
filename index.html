@@ -1031,8 +1031,7 @@
         memories: {},
         letters: [],
         inventory: {
-          snowman: 1, lamp_post: 1,
-          pine_mini: 1, gift_box: 2, wreath: 1, knit_rug: 1, flower_pot: 1
+          snowman: 1, lamp_post: 1, pine_mini: 1
         },
         placedDecorations: [
           { id: 'init_l1', itemId: 'lamp_post', x: 2, y: 3 },
@@ -1045,8 +1044,6 @@
         room: {
           wallpaper: 'pine',
           items: [
-            { id: 'rm_init_1', itemId: 'pine_mini', x: 96,  y: 112 },
-            { id: 'rm_init_2', itemId: 'gift_box',  x: 114, y: 120 },
             { id: 'rm_init_3', itemId: 'knit_rug',  x: 148, y: 128 }
           ]
         },
@@ -3715,20 +3712,20 @@
       const body = document.getElementById('letterBody').value.trim();
       if (!body) { showToast('편지 내용을 적어주세요.'); return; }
       const m = RESIDENTS_MASTER.find(x => x.id === toId);
-      const giftId = m.giftPool[Math.floor(Math.random() * m.giftPool.length)];
+      const giftId = Math.random() < 0.4 ? m.giftPool[Math.floor(Math.random() * m.giftPool.length)] : null;
       const nick = state.player.nickname || '이웃';
       const contextual = generateContextualReply(toId, body, nick, 'letter');
 
       state.stats.lettersSent++;
       state.letters.push({ id: 'l_out_' + Date.now(), fromId: 'player', toId, title: `${m.name}에게`, body, paper, date: `12월 ${state.stats.day}일`, read: true, direction: 'out' });
-      playChime(523.25, 0.14); showToast(`노엘이 ${m.name}에게 편지를 배달합니다!`);
+      playChime(523.25, 0.14); showToast(toId === 'noel' ? '노엘에게 편지를 부쳤어요! 답장을 기다려요.' : `노엘이 ${m.name}에게 편지를 배달합니다!`);
       closeModal(); checkResidentUnlocks(); saveState(); updateHUD();
       setTimeout(() => {
         state.letters.push({
           id: 'l_rep_' + Date.now(),
           fromId: toId, toId: 'player',
           title: `${nick}님께 보내는 ${m.name}의 답장`,
-          body: `${contextual.dialogue}\n\n답례로 작은 크리스마스 장식을 함께 보내드릴게요!`,
+          body: giftId ? `${contextual.dialogue}\n\n답례로 작은 크리스마스 장식을 함께 보내드릴게요!` : contextual.dialogue,
           paper, giftId, claimed: false,
           date: `12월 ${state.stats.day}일`,
           read: false, direction: 'in'
