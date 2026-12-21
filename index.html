@@ -1078,14 +1078,26 @@
     };
     const TREE_MAX_MINE = 6;
     // 트리 중심(x,y) 기준 장식 자리: 0~5는 주민(RESIDENTS_MASTER 순서), 6~11은 내 장식
-    const TREE_SLOTS = [[-9,-7],[7,-8],[-3,-10],[3,-14],[-6,-18],[5,-21],[-12,-5],[10,-5],[1,-7],[-8,-14],[1,-19],[-1,-26]];
+    // 4x4 도트 장식 (트리 윤곽 안에 겹치지 않게 계산한 왼쪽 위 좌표)
+    const TREE_SLOTS = [[-11,-11],[-1,-46],[13,-8],[7,-28],[-10,-28],[2,-15],[-2,-35],[-2,-24],[10,-18],[-3,-8],[-9,-19],[5,-8]];
+    const TREE_SPR_PAL = { w: '#FFF8EA', r: '#E83F45', g: '#3FA05A', b: '#B5733C', y: '#FFD23F', p: '#F2A6C0', c: '#9FD8FF', d: '#5B4636', o: '#FF9F43', v: '#C9A0FF', s: '#D9A441', L: '#FFF3A0', m: '#79DC84' };
+    const TREE_SPR = {
+      noel: ['wwww', 'rwwr', 'wrrw', 'wwww'], butter: ['.bb.', 'bwbb', 'bbwb', '.bb.'],
+      cinnamon: ['.ss.', 'ssss', '.ss.', 's..s'], moss: ['mm.m', 'mrrm', '.mm.', 'm..m'],
+      luna: ['.Lw.', 'LLLL', '.LL.', 'L..L'], tom: ['.pp.', 'pwpp', 'ppwp', '.pp.'],
+      gold_star: ['.yy.', 'yyyy', '.yy.', 'y..y'], candy_cane: ['.rw.', 'r..r', 'w...', 'r...'],
+      ginger_doll: ['.bb.', 'wbbw', '.bb.', 'b..b'], snow_globe: ['.cc.', 'cwcc', 'cccc', '.dd.'],
+      stocking_set: ['wwww', 'rrr.', 'rrr.', 'rrrr'], wreath: ['.gg.', 'g.rg', 'g..g', '.gg.'],
+      music_box: ['vvvv', 'vyyv', 'vvvv', 'dddd'], flower_pot: ['.pp.', 'pypp', '.pp.', '.gg.'],
+      gift_box: ['oyyo', 'yyyy', 'oyyo', 'oyyo']
+    };
     function treeOrnaments(rs) {
       const out = [];
       RESIDENTS_MASTER.forEach((m, i) => {
         const aff = (rs.memories[m.id] && rs.memories[m.id].affinity) || 0;
-        if (rs.residents.some(r => r.id === m.id) && Math.floor(aff / 2) >= 2) out.push({ slot: i, col: TREE_RES_ORN[m.id].col, res: true });
+        if (rs.residents.some(r => r.id === m.id) && Math.floor(aff / 2) >= 2) out.push({ slot: i, spr: m.id, res: true });
       });
-      ((rs.tree && rs.tree.mine) || []).forEach((id, i) => out.push({ slot: 6 + i, col: TREE_ITEM_COL[id] || '#FFD23F', res: false }));
+      ((rs.tree && rs.tree.mine) || []).forEach((id, i) => out.push({ slot: 6 + i, spr: id, res: false }));
       const full = out.filter(o => o.res).length === RESIDENTS_MASTER.length && out.length - RESIDENTS_MASTER.length >= TREE_MAX_MINE;
       return { out, full };
     }
@@ -1485,16 +1497,17 @@
       const x = Math.round(cx), y = Math.round(cy);
       const outline = '#12211F', isNight = phase === 'night';
       const tint = c => isNight ? mixHex(c, '#1E3170', 0.22) : c;
-      drawPixelIsoTile(ctx, x, y + 2, 'rgba(10, 16, 32, 0.4)', tall ? 0.58 : 0.42);
-      if (withLights && phase !== 'day' && glowStamps.windowWarm) ctx.drawImage(glowStamps.windowWarm, x - 20, y - (tall ? 28 : 20));
-      px(ctx, x - 3, y - 5, 6, 6, outline);
-      px(ctx, x - 2, y - 4, 2, 5, '#784C31');
-      px(ctx, x, y - 4, 2, 5, '#4F301E');
+      drawPixelIsoTile(ctx, x, y + 2, 'rgba(10, 16, 32, 0.4)', tall ? 0.85 : 0.42);
+      if (withLights && phase !== 'day' && glowStamps.windowWarm) ctx.drawImage(glowStamps.windowWarm, x - 20, y - (tall ? 40 : 20));
+      px(ctx, x - 4, y - 6, 8, 7, outline);
+      px(ctx, x - 3, y - 5, 3, 6, '#784C31');
+      px(ctx, x, y - 5, 3, 6, '#4F301E');
       const tiers = tall
-        ? [{ by: -4, w: 15, h: 10, c1: '#2A6E50', c2: '#1B4B37', c3: '#123325' },
-           { by: -11, w: 13, h: 9, c1: '#317D5B', c2: '#205941', c3: '#153D2C' },
-           { by: -18, w: 10, h: 8, c1: '#3B8F69', c2: '#26694C', c3: '#194734' },
-           { by: -24, w: 7, h: 7, c1: '#46A178', c2: '#2E7858', c3: '#1E523C' }]
+        ? [{ by: -5, w: 22, h: 13, c1: '#2A6E50', c2: '#1B4B37', c3: '#123325' },
+           { by: -15, w: 19, h: 12, c1: '#317D5B', c2: '#205941', c3: '#153D2C' },
+           { by: -25, w: 15, h: 11, c1: '#3B8F69', c2: '#26694C', c3: '#194734' },
+           { by: -34, w: 11, h: 10, c1: '#44A076', c2: '#2C7656', c3: '#1C503B' },
+           { by: -42, w: 7, h: 8, c1: '#4DAD82', c2: '#318160', c3: '#21573F' }]
         : [{ by: -4, w: 12, h: 8, c1: '#27664A', c2: '#194734', c3: '#113023' },
            { by: -10, w: 10, h: 7, c1: '#2F7857', c2: '#1F543E', c3: '#153A2B' },
            { by: -15, w: 7, h: 7, c1: '#388A65', c2: '#256349', c3: '#184532' }];
@@ -1517,25 +1530,25 @@
         px(ctx, x - 2, y + t.by - t.h + 1, 4, 2, snowHi);
         px(ctx, x - 1, y + t.by - t.h, 2, 1, snowHi);
       });
-      const topY = y + (tall ? -31 : -22);
+      const topY = y + (tall ? -50 : -22);
       if (withLights) {
         if ((phase !== 'day' || (orn && orn.full)) && glowStamps.starHalo) ctx.drawImage(glowStamps.starHalo, x - 12, topY - 12);
         px(ctx, x - 1, topY - 5, 2, 5, '#FFB738');
         px(ctx, x - 2, topY - 4, 4, 3, '#FFE37D');
         px(ctx, x - 1, topY - 3, 2, 1, '#FFFFFF');
         const bulbs = tall
-          ? [[-7,-7,'#E83F45'],[4,-6,'#FFD466'],[-2,-10,'#FFF5B8'],[-5,-14,'#FFD466'],[3,-13,'#E83F45'],[0,-17,'#8CE8FF'],[-3,-21,'#E83F45'],[2,-22,'#FFD466']]
+          ? [[-16,-7,'#E83F45'],[15,-6,'#FFD466'],[-7,-19,'#FFF5B8'],[13,-20,'#E83F45'],[-13,-28,'#FFD466'],[9,-33,'#8CE8FF'],[-6,-41,'#E83F45'],[4,-45,'#FFD466']]
           : [[-5,-6,'#E83F45'],[3,-6,'#FFD466'],[-2,-12,'#FFF5B8'],[2,-11,'#E83F45'],[0,-16,'#FFD466']];
         bulbs.forEach(([bx, by, col], idx) => {
           px(ctx, x + bx, y + by, 2, 2, Math.sin(time * 4 + idx * 1.7) > -0.3 ? col : shadeHex(col, -25));
         });
         if (orn) orn.out.forEach(o => {
           const [dx, dy] = TREE_SLOTS[o.slot];
-          px(ctx, x + dx - 1, y + dy - 1, 5, 5, '#12211F');
-          px(ctx, x + dx, y + dy, 3, 3, o.col);
-          px(ctx, x + dx, y + dy, 1, 1, '#FFFFFF');
-          if (o.res) px(ctx, x + dx + 1, y + dy + 1, 1, 1, '#FFFFFF');
-          if (orn.full && Math.sin(time * 5 + o.slot * 1.3) > 0.6) px(ctx, x + dx + 3, y + dy - 1, 1, 1, '#FFFFFF');
+          const rows = TREE_SPR[o.spr] || TREE_SPR.gold_star;
+          rows.forEach((row, ry) => { for (let rx = 0; rx < 4; rx++) if (row[rx] !== '.') px(ctx, x + dx + rx + 1, y + dy + ry + 1, 1, 1, '#0F2A20'); });
+          rows.forEach((row, ry) => { for (let rx = 0; rx < 4; rx++) if (row[rx] !== '.') px(ctx, x + dx + rx, y + dy + ry, 1, 1, TREE_SPR_PAL[row[rx]]); });
+          px(ctx, x + dx - 1, y + dy - 2, 1, 2, 'rgba(255,240,190,0.75)');
+          if (orn.full && Math.sin(time * 5 + o.slot * 1.3) > 0.6) px(ctx, x + dx + 4, y + dy - 1, 1, 1, '#FFFFFF');
         });
       }
     }
@@ -4194,7 +4207,7 @@
       if (isShowcase()) return;
       const resident = state.residents.find(r => (r.x === tile.x && r.y === tile.y) || (r.houseX === tile.x && r.houseY === tile.y));
       if (resident) { openDialogueModal(resident.id); return; }
-      if (tile.x >= 4 && tile.x <= 5 && tile.y >= 4 && tile.y <= 5) { openTreeModal(); return; }
+      if (tile.x >= 3 && tile.x <= 5 && tile.y >= 3 && tile.y <= 5 && Math.abs(tile.x - tile.y) <= 1) { openTreeModal(); return; }
       if (state.player.house && state.player.house.x === tile.x && state.player.house.y === tile.y) { openRoomOverlay(); }
     });
     worldCanvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomCamera(e.deltaY < 0 ? 0.15 : -0.15); }, { passive: false });
