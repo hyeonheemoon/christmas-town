@@ -1066,6 +1066,30 @@
     ];
     const RELATION_TIERS = ['새 이웃', '인사하는 사이', '다정한 이웃', '가까운 친구', '소중한 단짝'];
 
+    // ---- 광장 트리: 주민 장식은 호감도 2단계(다정한 이웃)부터 자동으로 달리고, 내 장식은 직접 건다 ----
+    const TREE_RES_ORN = {
+      noel: { name: '편지 봉투', col: '#F4EBDD' }, butter: { name: '쿠키', col: '#C98A4B' },
+      cinnamon: { name: '나무 별', col: '#D9A441' }, moss: { name: '겨우살이', col: '#6FD27A' },
+      luna: { name: '반짝 별', col: '#FFF3A0' }, tom: { name: '털실 공', col: '#F2A6C0' }
+    };
+    const TREE_ITEM_COL = {
+      gold_star: '#FFD23F', candy_cane: '#FF4D5A', ginger_doll: '#B5733C', snow_globe: '#9FD8FF', stocking_set: '#E83F45',
+      wreath: '#3FA05A', music_box: '#C9A0FF', flower_pot: '#FF7AA2', gift_box: '#FF9F43'
+    };
+    const TREE_MAX_MINE = 6;
+    // 트리 중심(x,y) 기준 장식 자리: 0~5는 주민(RESIDENTS_MASTER 순서), 6~11은 내 장식
+    const TREE_SLOTS = [[-9,-7],[7,-8],[-3,-10],[3,-14],[-6,-18],[5,-21],[-12,-5],[10,-5],[1,-7],[-8,-14],[1,-19],[-1,-26]];
+    function treeOrnaments(rs) {
+      const out = [];
+      RESIDENTS_MASTER.forEach((m, i) => {
+        const aff = (rs.memories[m.id] && rs.memories[m.id].affinity) || 0;
+        if (rs.residents.some(r => r.id === m.id) && Math.floor(aff / 2) >= 2) out.push({ slot: i, col: TREE_RES_ORN[m.id].col, res: true });
+      });
+      ((rs.tree && rs.tree.mine) || []).forEach((id, i) => out.push({ slot: 6 + i, col: TREE_ITEM_COL[id] || '#FFD23F', res: false }));
+      const full = out.filter(o => o.res).length === RESIDENTS_MASTER.length && out.length - RESIDENTS_MASTER.length >= TREE_MAX_MINE;
+      return { out, full };
+    }
+
     // =========================================================================
     // 3. World State & Persistence
     // =========================================================================
@@ -1115,6 +1139,7 @@
             { id: 'rm_init_3', itemId: 'knit_rug',  x: 148, y: 128 }
           ]
         },
+        tree: { mine: [] },
         fishLog: {},     // { fishId: { count, maxCm } }
         aquarium: [],    // list of fishIds swimming in house tank (max 6)
         stats: { day: 18, talks: 0, lettersSent: 0, decosPlaced: 0, visitedNight: true, totalCatches: 0 },
@@ -1146,8 +1171,9 @@
       spots.forEach(sp => {
         s.tiles[sp.hy][sp.hx].type = 'resident_house';
         s.residents.push({ id: sp.id, houseX: sp.hx, houseY: sp.hy, x: sp.rx, y: sp.ry });
-        s.memories[sp.id] = { affinity: 3, talkedCount: 2 };
+        s.memories[sp.id] = { affinity: ['noel', 'butter', 'luna'].includes(sp.id) ? 4 : 3, talkedCount: 2 };
       });
+      s.tree.mine = ['gold_star', 'candy_cane', 'ginger_doll', 'snow_globe'];
       s.placedDecorations.push(
         { id: 'sc_1', itemId: 'snowman', x: 2, y: 10 },
         { id: 'sc_2', itemId: 'snowman', x: 8, y: 10 }
@@ -1199,6 +1225,7 @@
             if (!parsed.room) parsed.room = { wallpaper: 'pine', items: [] };
             if (!parsed.fishLog) parsed.fishLog = {};
             if (!parsed.aquarium) parsed.aquarium = [];
+            if (!parsed.tree) parsed.tree = { mine: [] };
             return parsed;
           }
         }
@@ -1454,7 +1481,7 @@
       }
     }
 
-    function drawPixelPineTree(ctx, cx, cy, tall, phase, time, withLights) {
+    function drawPixelPineTree(ctx, cx, cy, tall, phase, time, withLights, orn) {
       const x = Math.round(cx), y = Math.round(cy);
       const outline = '#12211F', isNight = phase === 'night';
       const tint = c => isNight ? mixHex(c, '#1E3170', 0.22) : c;
@@ -1492,7 +1519,7 @@
       });
       const topY = y + (tall ? -31 : -22);
       if (withLights) {
-        if (phase !== 'day' && glowStamps.starHalo) ctx.drawImage(glowStamps.starHalo, x - 12, topY - 12);
+        if ((phase !== 'day' || (orn && orn.full)) && glowStamps.starHalo) ctx.drawImage(glowStamps.starHalo, x - 12, topY - 12);
         px(ctx, x - 1, topY - 5, 2, 5, '#FFB738');
         px(ctx, x - 2, topY - 4, 4, 3, '#FFE37D');
         px(ctx, x - 1, topY - 3, 2, 1, '#FFFFFF');
@@ -1501,6 +1528,14 @@
           : [[-5,-6,'#E83F45'],[3,-6,'#FFD466'],[-2,-12,'#FFF5B8'],[2,-11,'#E83F45'],[0,-16,'#FFD466']];
         bulbs.forEach(([bx, by, col], idx) => {
           px(ctx, x + bx, y + by, 2, 2, Math.sin(time * 4 + idx * 1.7) > -0.3 ? col : shadeHex(col, -25));
+        });
+        if (orn) orn.out.forEach(o => {
+          const [dx, dy] = TREE_SLOTS[o.slot];
+          px(ctx, x + dx - 1, y + dy - 1, 5, 5, '#12211F');
+          px(ctx, x + dx, y + dy, 3, 3, o.col);
+          px(ctx, x + dx, y + dy, 1, 1, '#FFFFFF');
+          if (o.res) px(ctx, x + dx + 1, y + dy + 1, 1, 1, '#FFFFFF');
+          if (orn.full && Math.sin(time * 5 + o.slot * 1.3) > 0.6) px(ctx, x + dx + 3, y + dy - 1, 1, 1, '#FFFFFF');
         });
       }
     }
@@ -1978,7 +2013,7 @@
         for (let x = 0; x < GRID_SIZE; x++) {
           const tile = renderState.tiles[y][x], p = tileToWorld(x, y), elev = tile.type === 'brick' ? -3 : 0;
           if (tile.type === 'tree') drawPixelPineTree(ctx, p.x, p.y - 1, false, phase, time, phase !== 'day');
-          if (x === 5 && y === 5) drawPixelPineTree(ctx, p.x + 10, p.y + 5, true, phase, time, true);
+          if (x === 5 && y === 5) drawPixelPineTree(ctx, p.x + 10, p.y + 5, true, phase, time, true, treeOrnaments(renderState));
           if (plazaFires.some(c => c.x === x && c.y === y)) drawPixelDecoration(ctx, p.x, p.y + 2, 'campfire', phase, time);
           const b = plazaBenches.find(item => item.x === x && item.y === y);
           if (b) drawPixelBench(ctx, p.x, p.y + 2, b.flip, phase);
@@ -3455,6 +3490,7 @@
                 <div class="min-w-0">
                   <div class="font-bold text-xs truncate">${active ? `${m.name} · ${m.job}` : '??? (미입주)'}</div>
                   <div class="text-xs text-[#5C3D28] truncate">${active ? `${tier} · ${m.houseName}` : `해금: ${m.unlockDesc}`}</div>
+                  ${active ? `<div class="text-xs text-[#5C3D28] truncate">트리 장식 ${tierIdx >= 2 ? `● ${TREE_RES_ORN[m.id].name}` : '○ 다정한 이웃부터'}</div>` : ''}
                 </div>
               </div>
               ${active ? `<button onclick="openDialogueModal('${m.id}')" class="px-btn px-btn-green px-2.5 py-1 text-xs font-bold shrink-0">대화</button>` : ''}
@@ -3862,7 +3898,9 @@
     function onTierUp(id, tier) {
       const m = RESIDENTS_MASTER.find(x => x.id === id);
       if (!m) return;
-      showToast(`${m.name}님과 더 가까워졌어요! (${RELATION_TIERS[tier]})`);
+      showToast(tier === 2 && TREE_RES_ORN[id]
+        ? `${m.name}님이 광장 트리에 장식을 달아 줬어요! (${TREE_RES_ORN[id].name})`
+        : `${m.name}님과 더 가까워졌어요! (${RELATION_TIERS[tier]})`);
       const sid = 'l_special_' + id;
       if (tier === 4 && m.special && !state.letters.some(l => l.id === sid)) {
         state.letters.push({
@@ -3872,6 +3910,63 @@
         });
       }
     }
+    // ---- 광장 트리 꾸미기 창 ----
+    function openTreeModal() {
+      document.getElementById('modalRoot').classList.remove('hidden');
+      renderTreeModal(document.getElementById('modalContent'));
+    }
+    function renderTreeModal(content) {
+      const { out, full } = treeOrnaments(state);
+      const mine = state.tree.mine;
+      const decoName = id => DECORATIONS.find(d => d.id === id)?.name || id;
+      const dot = col => `<span style="display:inline-block;width:10px;height:10px;background:${col};border:2px solid #12211F;vertical-align:middle"></span>`;
+      const hangable = Object.keys(TREE_ITEM_COL).filter(id => (state.inventory[id] || 0) > 0);
+      content.innerHTML = `
+        <div class="airmail-bar"></div>
+        <div class="px-3.5 py-2 border-b-2 border-[#63402D] flex items-center justify-between bg-[#FBEED6]">
+          <h2 class="font-bold text-xs sm:text-sm">광장 크리스마스 트리</h2>
+          <button onclick="closeModal()" class="px-btn px-2 py-0.5 text-xs font-bold">✕</button>
+        </div>
+        <div class="p-3 overflow-y-auto cozy-scroll space-y-3 text-xs">
+          <div class="font-bold ${full ? 'text-[#A63D40]' : 'text-[#5C3D28]'}">${full ? '트리가 환하게 켜졌어요!' : '주민들과 함께 트리를 꾸며요. 주민 장식은 다정한 이웃부터, 내 장식은 여섯 개까지 달 수 있어요.'}</div>
+          <div>
+            <div class="font-bold mb-1">주민 장식</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${RESIDENTS_MASTER.map(m => {
+                const done = out.some(o => o.res && o.slot === RESIDENTS_MASTER.indexOf(m));
+                const o = TREE_RES_ORN[m.id];
+                return `<div class="stamp-box p-1.5 ${done ? '' : 'opacity-60'}">${dot(done ? o.col : '#B9A58C')} ${done ? `${m.name}: ${o.name}` : `${m.name}: 다정한 이웃부터`}</div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div>
+            <div class="font-bold mb-1">내 장식 (${mine.length}/${TREE_MAX_MINE}) · 누르면 내려요</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${mine.length ? mine.map((id, i) => `<button onclick="removeOrnament(${i})" class="px-btn px-2 py-1 font-bold">${dot(TREE_ITEM_COL[id])} ${decoName(id)}</button>`).join('') : '<span class="text-[#5C3D28]">아직 걸린 장식이 없어요.</span>'}
+            </div>
+          </div>
+          <div>
+            <div class="font-bold mb-1">걸 수 있는 장식 · 누르면 걸어요</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${hangable.length ? hangable.map(id => `<button onclick="hangOrnament('${id}')" class="px-btn px-btn-green px-2 py-1 font-bold">${dot(TREE_ITEM_COL[id])} ${decoName(id)} ×${state.inventory[id]}</button>`).join('') : '<span class="text-[#5C3D28]">가진 장식이 없어요. 편지를 보내거나 낚시를 하면 얻을 수 있어요.</span>'}
+            </div>
+          </div>
+        </div>`;
+    }
+    function hangOrnament(id) {
+      if (!TREE_ITEM_COL[id] || (state.inventory[id] || 0) < 1) return;
+      if (state.tree.mine.length >= TREE_MAX_MINE) { showToast('내 장식은 여섯 개까지 걸 수 있어요.'); return; }
+      state.inventory[id]--; state.tree.mine.push(id);
+      playSuccessChord();
+      if (treeOrnaments(state).full) showToast('트리가 환하게 켜졌어요!');
+      saveState(); updateHUD(); renderTreeModal(document.getElementById('modalContent'));
+    }
+    function removeOrnament(i) {
+      const id = state.tree.mine.splice(i, 1)[0];
+      if (id) state.inventory[id] = (state.inventory[id] || 0) + 1;
+      saveState(); updateHUD(); renderTreeModal(document.getElementById('modalContent'));
+    }
+
     function claimLetterGift(id) {
       const l = state.letters.find(x => x.id === id);
       if (!l || l.claimed || !l.giftId) return;
@@ -4099,6 +4194,7 @@
       if (isShowcase()) return;
       const resident = state.residents.find(r => (r.x === tile.x && r.y === tile.y) || (r.houseX === tile.x && r.houseY === tile.y));
       if (resident) { openDialogueModal(resident.id); return; }
+      if (tile.x >= 4 && tile.x <= 5 && tile.y >= 4 && tile.y <= 5) { openTreeModal(); return; }
       if (state.player.house && state.player.house.x === tile.x && state.player.house.y === tile.y) { openRoomOverlay(); }
     });
     worldCanvas.addEventListener('wheel', (e) => { e.preventDefault(); zoomCamera(e.deltaY < 0 ? 0.15 : -0.15); }, { passive: false });
