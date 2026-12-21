@@ -174,10 +174,46 @@
       box-shadow: inset 0 0 0 3px #FFF5E6, 0 2px 0 rgba(120, 82, 54, 0.12);
     }
 
-    .paper-classic { background: #FFFBF0; border: 2px solid #D4B48C; border-radius: 10px; }
-    .paper-winter  { background: #F0F6FC; border: 2px solid #8DB0CC; border-radius: 10px; }
-    .paper-pine    { background: #F0F8F2; border: 2px solid #76A38A; border-radius: 10px; }
-    .paper-berry   { background: #FFF2F4; border: 2px solid #D98E96; border-radius: 10px; }
+    /* 편지지: 봉랍 크림지 / 설원 하늘지 / 전나무 숲지 / 겨울열매지 */
+    .paper-classic {
+      background:
+        radial-gradient(circle at calc(100% - 16px) 16px, #C8414B 0 6px, #8F2B34 6px 8px, transparent 8.5px),
+        #FFFBF0;
+      border: 2px solid #D4B48C; border-radius: 10px;
+    }
+    .paper-winter {
+      background:
+        radial-gradient(circle, #FFFFFF 0 2px, transparent 2.6px) 0 0 / 26px 26px,
+        radial-gradient(circle, rgba(255,255,255,.9) 0 1.4px, transparent 2px) 13px 13px / 26px 26px,
+        linear-gradient(#E4F0FB, #F4F9FE);
+      border: 2px dashed #8DB0CC; border-radius: 10px;
+    }
+    .paper-pine {
+      background:
+        linear-gradient(to top, #4E8A68 0 5px, #76A38A 5px 7px, transparent 7px),
+        repeating-linear-gradient(45deg, rgba(118,163,138,.14) 0 6px, transparent 6px 12px),
+        #EEF7F0;
+      border: 2px solid #76A38A; border-radius: 10px;
+    }
+    .paper-berry {
+      background:
+        radial-gradient(circle, rgba(200,65,75,.28) 0 3px, transparent 3.6px) 0 0 / 18px 18px,
+        radial-gradient(circle, rgba(63,154,104,.22) 0 2px, transparent 2.6px) 9px 9px / 18px 18px,
+        #FFF1F3;
+      border: 2px solid #D98E96; border-radius: 10px;
+    }
+    /* 편지 쓰는 칸: 고른 편지지가 그대로 보이게 */
+    textarea.paper-write { line-height: 1.7; color: #3A2A1E; }
+    textarea.paper-write.paper-classic {
+      background:
+        radial-gradient(circle at calc(100% - 16px) 16px, #C8414B 0 6px, #8F2B34 6px 8px, transparent 8.5px),
+        repeating-linear-gradient(transparent 0 19px, #EAD9BE 19px 20px),
+        #FFFBF0 !important;
+      background-attachment: local, local, local; line-height: 20px;
+    }
+    textarea.paper-write.paper-winter { background: radial-gradient(circle, #FFFFFF 0 2px, transparent 2.6px) 0 0 / 26px 26px, radial-gradient(circle, rgba(255,255,255,.9) 0 1.4px, transparent 2px) 13px 13px / 26px 26px, linear-gradient(#E4F0FB, #F4F9FE) !important; border: 2px dashed #8DB0CC; }
+    textarea.paper-write.paper-pine { background: linear-gradient(to top, #4E8A68 0 5px, #76A38A 5px 7px, transparent 7px), repeating-linear-gradient(45deg, rgba(118,163,138,.14) 0 6px, transparent 6px 12px), #EEF7F0 !important; border: 2px solid #76A38A; }
+    textarea.paper-write.paper-berry { background: radial-gradient(circle, rgba(200,65,75,.28) 0 3px, transparent 3.6px) 0 0 / 18px 18px, radial-gradient(circle, rgba(63,154,104,.22) 0 2px, transparent 2.6px) 9px 9px / 18px 18px, #FFF1F3 !important; border: 2px solid #D98E96; }
 
     .cozy-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .cozy-scroll::-webkit-scrollbar-track { background: #F5E6CE; border-radius: 99px; }
@@ -273,7 +309,7 @@
         <div class="px-panel px-2.5 py-1 flex items-center gap-2.5 text-xs font-bold text-[#4D2F21]">
           <button onclick="openModal('residents')" class="flex items-center gap-1 hover:text-[#D95B66] transition-colors" title="주민">
             <span id="iconHudRes" class="inline-block w-3.5 h-3.5"></span>
-            <span id="hudResidentCount">0/5</span>
+            <span id="hudResidentCount">0/6</span>
           </button>
           <button onclick="openFishingOverlay('fish')" class="flex items-center gap-1 hover:text-[#5389C2] transition-colors" title="어종 도감">
             <span id="iconHudFish" class="inline-block w-3.5 h-3.5"></span>
@@ -612,6 +648,13 @@
         "..KDPDDDDDDPDK..","..KLLLLLLLLLLK..",".KbbbbLLLLbbbbK.",".KbbbbLbbLbbbbK.",
         ".KbbbbbbbbYYYK..","..KbbbbbbKYYYK..","..KbbbbbbKYYYK..","...KKKKKKKKKK...",
         "...KKK....KKK...","................","................","................"
+      ],
+      tom: [
+        "..KK........KK..",".KWWK......KWWK.",".KWPK......KPWK.",".KWWWKKKKKKWWWK.",
+        "..KWWWWWWWWWWK..",".KWWWWWWWWWWWWK.",".KWWBBWWWWBBWWK.",".KWWBKWWWWKBWWK.",
+        "..KWWWWPPWWWWK..","..KWWWWWWWWWWK..","...KRRRRRRRRK...","..KWWWWWWWWWWK..",
+        ".KWWWWWWWWWWWWK.",".KWWWWWWWWWWWWK.",".KWWSWWWWWWSWWK.",".KWWWWWWWWWWWWK.",
+        "..KWWWWWWWWWWK..","..KWWKWWWWKWWK..","...KKK....KKK...","................"
       ]
     };
 
@@ -928,6 +971,8 @@
         houseName: '빨간지붕 우체국', type: 'brick', roofColor: '#A63D40', wallColor: '#E8D9BE',
         unlockDesc: '첫 번째 집 건설', preferredTile: { x: 2, y: 1 },
         giftPool: ['wreath', 'gift_box', 'snowman'],
+        tierLines: { 1: '어, 또 왔네! 오늘은 우편 가방이 가벼워서 기분이 좋아.', 2: '네 편지는 내가 제일 먼저 확인하고 있어. 비밀이야.', 3: '있잖아, 배달 다니다 보면 네 집 앞에서 자꾸 걸음이 느려져.', 4: '이 마을에서 제일 먼저 만난 이웃이 너라서 다행이야. 오래오래 편지 주고받자.' },
+        special: { gift: 'gold_star', body: '우체부 노엘이야. 이건 우표가 아니라 별이야. 가장 소중한 편지에만 붙이려고 아껴 뒀어. 앞으로도 네 우체통은 내가 맡을게.' },
         greeting: '안녕! 새 이웃 소식에 우편 가방 메고 달려왔어. 부두에서 유리병 편지도 종종 건져 올려봐!',
         topics: ['우체국은 어디야?', '부두 낚시 어때?', '편지 많이 와?'],
         replies: {
@@ -941,6 +986,8 @@
         houseName: '진저브레드 빵집', type: 'gingerbread', roofColor: '#6E4963', wallColor: '#E8D9BE',
         unlockDesc: '첫 편지 보내기', preferredTile: { x: 5, y: 1 },
         giftPool: ['ginger_doll', 'cocoa_table', 'candy_cane'],
+        tierLines: { 1: '어서 와, 오늘은 어떤 빵이 좋겠니?', 2: '네 몫으로 한 판 더 구워 놨단다. 식기 전에 와.', 3: '요즘은 반죽을 치대다가도 네 생각이 나서 쿠키가 자꾸 늘어나.', 4: '우리 빵집 첫 번째 단골이자 가장 소중한 손님이야. 평생 따뜻한 빵을 구워 줄게.' },
+        special: { gift: 'ginger_doll', body: '이 진저브레드 인형은 우리 집에서 제일 오래된 틀로 구운 거란다. 너를 닮게 만들었는데, 웃는 얼굴이 좀 크게 나왔네.' },
         greeting: '고소한 쿠키 냄새 맡고 왔니? 낚시하다 손 시리면 언제든 들러서 핫초코 마시고 가!',
         topics: ['쿠키 구워줘', '핫초코 좋아해?', '오늘 날씨 어때?'],
         replies: {
@@ -954,6 +1001,8 @@
         houseName: '전나무 목공소', type: 'cabin', roofColor: '#2F5E46', wallColor: '#B58458',
         unlockDesc: '장식 1개 배치', preferredTile: { x: 7, y: 1 },
         giftPool: ['campfire', 'bench', 'fence'],
+        tierLines: { 1: '왔나. 발밑 조심해, 톱밥 많으니까.', 2: '부두에 못을 박을 때마다 네가 낚시하는 모습이 떠오르더군.', 3: '…네가 앉을 벤치를 하나 더 짰다. 그냥 남는 나무로.', 4: '말주변이 없어서 이 말밖에 못 하겠군. 네가 이 마을에 와서 다행이다.' },
+        special: { gift: 'campfire', body: '장작을 제일 좋은 걸로 골라서 모닥불 자리를 하나 더 만들었다. 추울 때 와서 앉아. 이유는 필요 없다.' },
         greeting: '바다 쪽 나무 부두는 내가 직접 짰어. 튼튼하니까 마음 놓고 찌를 던져보라고.',
         topics: ['부두 튼튼해?', '장작 충분해?', '고마워!'],
         replies: {
@@ -967,6 +1016,8 @@
         houseName: '유리온실 꽃집', type: 'fairytale', roofColor: '#3F5A7A', wallColor: '#B2C4B1',
         unlockDesc: '주민과 3회 대화', preferredTile: { x: 9, y: 1 },
         giftPool: ['pine_mini', 'flower_pot', 'wreath'],
+        tierLines: { 1: '아, 안녕하세요! 오늘은 조금 덜 떨려요.', 2: '온실에 작은 화분을 하나 남겨 뒀어요. 보러 와 주실래요?', 3: '이제는 말을 더듬지 않고 인사할 수 있게 됐어요. 덕분이에요.', 4: '처음엔 말도 못 걸었는데… 지금은 하루 종일 하고 싶은 얘기가 생겼어요.' },
+        special: { gift: 'flower_pot', body: '제가 제일 아끼는 화분이에요. 이 꽃이 피면 마음이 편해져서, 당신도 편해졌으면 좋겠어서 보내요.' },
         greeting: '저, 저기… 잡은 물고기 방 안 어항에 넣어두면 정말 예쁘더라고요. 보고 있으면 마음이 편해요.',
         topics: ['물고기 좋아해?', '리스 만드는 법', '춥지 않아?'],
         replies: {
@@ -980,12 +1031,29 @@
         houseName: '별빛 관측소', type: 'fairytale', roofColor: '#363D4D', wallColor: '#A2B6C9',
         unlockDesc: '밤 시간대 마을 감상', preferredTile: { x: 10, y: 2 },
         giftPool: ['music_box', 'snow_globe', 'gold_star'],
+        tierLines: { 1: '오늘 밤하늘은 어때? 네 이야기를 듣고 싶어.', 2: '네 이름으로 별자리 하나를 적어 뒀어. 아직 비밀이야.', 3: '별을 세다 보면 가끔 네 창문 불빛이 먼저 눈에 들어와.', 4: '수많은 별 중에서 제일 오래 보고 싶은 건 지금은 이 마을의 불빛이야.' },
+        special: { gift: 'snow_globe', body: '별이 하나 떨어지면 소원을 빈다고 하잖아. 이건 내가 모아 둔 별가루로 만든 거야. 네 소원이 오래 반짝이길.' },
         greeting: '밤바다엔 별빛이 녹아 있어서 희귀한 물고기들이 수면 가까이 올라와. 꼭 한 번 낚아봐.',
         topics: ['밤 낚시 팁 있어?', '소원 빌었어?', '밤이 좋아?'],
         replies: {
           '밤 낚시 팁 있어?': '밤엔 오로라해파리랑 황금철갑상어가 잘 물려. 느낌표(!)가 뜨면 바로 채야 해.',
           '소원 빌었어?': '이 작은 겨울 섬의 불빛이 오래도록 따뜻하기를 빌었어.',
           '밤이 좋아?': '푸른 밤하늘 아래 부두 등불과 창문 불빛이 겹칠 때가 제일 좋아.'
+        }
+      },
+      {
+        id: 'tom', name: '톰', species: '하얀 아기 고양이', job: '낮잠 전문가',
+        houseName: '햇살 창가 집', type: 'cottage', roofColor: '#C9788F', wallColor: '#F4EBDD',
+        unlockDesc: '편지 3통 보내기', preferredTile: { x: 11, y: 3 },
+        giftPool: ['knit_rug', 'stocking_set', 'gift_box'],
+        tierLines: { 1: '어? 또 왔어. 나 지금 자리 맡고 있었어.', 2: '네 편지는 눌러 보면 따뜻해서 좋아. 다음 편지도 기다릴게.', 3: '네가 오면 꼬리가 먼저 알고 올라가. 나는 모르는 척하지만.', 4: '…골골골. 이건 대답이 아니라 그냥 나오는 소리야. 오래 같이 있자.' },
+        special: { gift: 'stocking_set', body: '창가에서 제일 따뜻한 곳은 원래 내 자리야. 그 옆을 네 자리로 해 줄게. 양말은 덤이야.' },
+        greeting: '으음? 새 편지 냄새가 나서 와 봤어. 혹시 간식 있어?',
+        topics: ['뭐 하고 있었어?', '츄르 좋아해?', '낚시 해봤어?'],
+        replies: {
+          '뭐 하고 있었어?': '창가에서 낮잠 자다가 눈송이를 쫓아갔어. 한 번도 못 잡았지만 계속 쫓을 거야.',
+          '츄르 좋아해?': '츄르는 좋아하는 게 아니라 없으면 안 되는 거야.',
+          '낚시 해봤어?': '구경은 좋아해. 찌가 흔들리면 앞발이 먼저 나가서 곤란해.'
         }
       }
     ];
@@ -1072,7 +1140,8 @@
         { id: 'butter', hx: 5, hy: 1, rx: 6, ry: 3 },
         { id: 'cinnamon', hx: 7, hy: 1, rx: 4, ry: 7 },
         { id: 'moss', hx: 9, hy: 1, rx: 7, ry: 7 },
-        { id: 'luna', hx: 10, hy: 2, rx: 6, ry: 8 }
+        { id: 'luna', hx: 10, hy: 2, rx: 6, ry: 8 },
+        { id: 'tom', hx: 11, hy: 3, rx: 5, ry: 6 }
       ];
       spots.forEach(sp => {
         s.tiles[sp.hy][sp.hx].type = 'resident_house';
@@ -3371,14 +3440,15 @@
       content.innerHTML = `
         <div class="airmail-bar"></div>
         <div class="px-3.5 py-2 border-b-2 border-[#63402D] flex items-center justify-between bg-[#FBEED6]">
-          <h2 class="font-bold text-xs sm:text-sm">이웃 주민 도감 (${state.residents.length}/5)</h2>
+          <h2 class="font-bold text-xs sm:text-sm">이웃 주민 도감 (${state.residents.length}/${RESIDENTS_MASTER.length})</h2>
           <button onclick="closeModal()" class="px-btn px-2 py-0.5 text-xs font-bold">✕</button>
         </div>
         <div class="p-3 overflow-y-auto cozy-scroll space-y-2">
           ${RESIDENTS_MASTER.map(m => {
             const active = state.residents.find(r => r.id === m.id);
             const mem = state.memories[m.id];
-            const tier = mem ? RELATION_TIERS[Math.min(4, Math.floor((mem.affinity || 0) / 2))] : '새 이웃';
+            const tierIdx = mem ? getTierIndex(m.id) : 0;
+            const tier = `${'♥'.repeat(tierIdx + 1)}${'♡'.repeat(4 - tierIdx)} ${RELATION_TIERS[tierIdx]}`;
             return `<div class="stamp-box p-2 flex items-center justify-between gap-2 ${active ? '' : 'opacity-65'}">
               <div class="flex items-center gap-2 min-w-0">
                 <canvas id="resCard_${m.id}" width="32" height="40" class="pixel-canvas w-8 h-10 border-2 border-[#63402D] bg-[#16284C] shrink-0"></canvas>
@@ -3401,6 +3471,32 @@
       });
     }
 
+    // 톰(하얀 아기 고양이) 전용 답장: 키워드가 걸리면 해당 대사, 아니면 기본 대사
+    function generateTomReply(lower, nick, context, timeWord) {
+      const say = (emotion, dialogue) => ({ emotion, dialogue });
+      if (/(낚시|물고기|부두|어항|수조|입질|해파리|빙어|송어|금붕어|복어|철갑상어)/.test(lower))
+        return say('설렘', `물고기? 먹는 건 좋아. 잡는 건 구경만 할래. 찌가 흔들리면 앞발이 먼저 나가서 곤란해.`);
+      if (/(음식|간식|먹|맛있|배고|츄르|참치|사료|쿠키|빵|핫초코|우유|밥)/.test(lower))
+        return say('설렘', `츄르가 제일 좋아. 그 다음은 참치. 버터네 빵집은 냄새만 맡고 지나갈게. 사실 지나가지는 않을 거야.`);
+      const others = RESIDENTS_MASTER.filter(m => m.id !== 'tom' && lower.includes(m.name));
+      if (others.length) return say('미소', `${others[0].name}? 아는 이웃이야. 근데 나는 ${others[0].houseName} 앞 햇볕 자리가 더 궁금해.`);
+      if (/(크리스마스|성탄|선물|트리|장식|산타|연말|전구|양말|리스)/.test(lower))
+        return say('설렘', `트리 장식은 흔들어 보고 싶은데 참는 중이야. 참는 중인 거야. 아직은.`);
+      if (/(눈|날씨|춥|추워|겨울|바람)/.test(lower))
+        return say('기쁨', `눈 오는 날은 창가 자리가 제일 따뜻해. 눈송이 하나를 계속 쫓고 있는데 아직 한 번도 못 잡았어.`);
+      if (/(힘들|우울|슬프|피곤|지쳐|외로|혼자|심심)/.test(lower))
+        return say('걱정', `그럼 내 옆에 앉아. 말 안 해도 돼. 나는 원래 말 안 하고 옆에 있는 거 잘해.`);
+      if (/(고마|사랑|좋아해|귀여|예뻐|보고싶|보고 싶)/.test(lower))
+        return say('기쁨', `…골골골. 아, 이건 대답이 아니라 그냥 나오는 소리야.`);
+      if (/(뭐해|뭐 해|하루|일상|요즘|취미|자니|잤)/.test(lower))
+        return say('기쁨', `오늘은 창가에서 낮잠을 두 번 잤어. 세 번째 낮잠 자리를 알아보는 중이야.`);
+      if (/(안녕|하이|반가|처음)/.test(lower))
+        return say('반가움', `안녕. ${nick}님이 왔구나. 이 ${timeWord}에 만나서 기뻐. 앞발은 아직 소매 안에 있어.`);
+      return say('미소', context === 'letter'
+        ? `${nick}님, 편지 받았어. 앞발로 몇 번 눌러 봤는데 종이가 아직 따뜻해. 답장은 천천히 쓸게. 낮잠 먼저 자고.`
+        : `으음, 그렇구나. 계속 말해도 돼. 나는 눈 감고도 듣고 있어.`);
+    }
+
     // =========================================================================
     // Contextual Resident Dialogue & Letter Reply Engine
     // =========================================================================
@@ -3418,6 +3514,9 @@
       if (master && master.replies && master.replies[text]) {
         return { dialogue: master.replies[text], emotion: '반가움' };
       }
+
+      // 1-b. 톰은 말투가 달라서 따로 답한다
+      if (residentId === 'tom') return generateTomReply(lower, nick, context, timeWord);
 
       // 2. 낚시 / 물고기 / 부두 / 어항
       if (/(낚시|물고기|부두|어항|수조|입질|찌|해파리|빙어|송어|금붕어|복어|철갑상어|유리병)/.test(lower)) {
@@ -3615,8 +3714,10 @@
       const m = RESIDENTS_MASTER.find(item => item.id === residentId);
       if (!m) return;
       const mem = state.memories[residentId] || (state.memories[residentId] = { affinity: 0, talkedCount: 0 });
-      mem.talkedCount++; mem.affinity++; state.stats.talks++;
-      const tier = RELATION_TIERS[Math.min(4, Math.floor(mem.affinity / 2))];
+      mem.talkedCount++; addAffinity(residentId, 1); state.stats.talks++;
+      const tierIdx = getTierIndex(residentId);
+      const tier = RELATION_TIERS[tierIdx];
+      const greetingText = (tierIdx >= 1 && m.tierLines?.[tierIdx]) || m.greeting;
       checkResidentUnlocks(); saveState(); updateHUD();
       document.getElementById('modalRoot').classList.remove('hidden');
       document.getElementById('modalContent').innerHTML = `
@@ -3630,7 +3731,7 @@
             <canvas id="portraitCanvas" width="48" height="60" class="pixel-canvas w-12 h-[60px] border-2 border-[#63402D] bg-[#16284C] shrink-0"></canvas>
             <div class="flex-1 bg-[#FFFDF8] border-2 border-[#63402D] p-2.5 min-h-[64px]">
               <div id="dialogueEmotion" class="text-[11px] font-bold text-[#A63D40] mb-0.5">▪ 인사</div>
-              <p class="text-xs sm:text-sm leading-relaxed" id="dialogueText">${esc(m.greeting)}</p>
+              <p class="text-xs sm:text-sm leading-relaxed" id="dialogueText">${esc(greetingText)}</p>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -3666,7 +3767,7 @@
       if (em) em.textContent = '▪ ' + reply.emotion;
       typeDialogueText(tx, reply.dialogue);
       playChime(587.33, 0.1);
-      state.memories[id].affinity++; state.stats.talks++;
+      addAffinity(id, 1); state.stats.talks++;
       checkResidentUnlocks(); saveState();
     }
 
@@ -3697,14 +3798,20 @@
           }).join('')) : `<form onsubmit="event.preventDefault(); sendPlayerLetter();" class="space-y-2 text-xs">
             <div class="grid grid-cols-2 gap-2">
               <select id="letterTo" class="px-input w-full px-2 py-1 font-bold">${state.residents.map(r => { const m = RESIDENTS_MASTER.find(x => x.id === r.id); return `<option value="${r.id}">${m.name} (${m.job})</option>`; }).join('')}</select>
-              <select id="letterPaper" class="px-input w-full px-2 py-1 font-bold">${LETTER_PAPERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select>
+              <select id="letterPaper" onchange="updateLetterPaper()" class="px-input w-full px-2 py-1 font-bold">${LETTER_PAPERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select>
             </div>
-            <textarea id="letterBody" rows="3" class="px-input w-full p-2 leading-relaxed" placeholder="이웃에게 안부나 질문(간식, 낚시, 방 꾸미기 등)을 적어보세요..."></textarea>
+            <textarea id="letterBody" rows="4" class="px-input w-full p-2 leading-relaxed paper-write paper-classic" placeholder="이웃에게 안부나 질문(간식, 낚시, 방 꾸미기 등)을 적어보세요..."></textarea>
             <button type="submit" class="px-btn px-btn-red w-full py-1.5 font-bold">봉랍 찍어 발송</button>
           </form>`}
         </div>
       `;
       if (mailboxTab === 'inbox') { state.letters.forEach(l => { if (l.direction === 'in') l.read = true; }); saveState(); updateHUD(); }
+    }
+    function updateLetterPaper() {
+      const id = document.getElementById('letterPaper')?.value || 'classic';
+      const p = LETTER_PAPERS.find(x => x.id === id) || LETTER_PAPERS[0];
+      const ta = document.getElementById('letterBody');
+      if (ta) ta.className = `px-input w-full p-2 leading-relaxed paper-write ${p.cls}`;
     }
     function sendPlayerLetter() {
       const toId = document.getElementById('letterTo').value;
@@ -3712,9 +3819,13 @@
       const body = document.getElementById('letterBody').value.trim();
       if (!body) { showToast('편지 내용을 적어주세요.'); return; }
       const m = RESIDENTS_MASTER.find(x => x.id === toId);
-      const giftId = Math.random() < 0.4 ? m.giftPool[Math.floor(Math.random() * m.giftPool.length)] : null;
+      addAffinity(toId, 1);
+      const tierIdx = getTierIndex(toId);
+      const giftId = Math.random() < GIFT_CHANCE_BY_TIER[tierIdx] ? m.giftPool[Math.floor(Math.random() * m.giftPool.length)] : null;
       const nick = state.player.nickname || '이웃';
       const contextual = generateContextualReply(toId, body, nick, 'letter');
+      let replyBody = giftId ? `${contextual.dialogue}\n\n답례로 작은 크리스마스 장식을 함께 보내드릴게요!` : contextual.dialogue;
+      if (tierIdx >= 3 && m.tierLines?.[tierIdx]) replyBody += `\n\n${m.tierLines[tierIdx]}`;
 
       state.stats.lettersSent++;
       state.letters.push({ id: 'l_out_' + Date.now(), fromId: 'player', toId, title: `${m.name}에게`, body, paper, date: `12월 ${state.stats.day}일`, read: true, direction: 'out' });
@@ -3725,17 +3836,46 @@
           id: 'l_rep_' + Date.now(),
           fromId: toId, toId: 'player',
           title: `${nick}님께 보내는 ${m.name}의 답장`,
-          body: giftId ? `${contextual.dialogue}\n\n답례로 작은 크리스마스 장식을 함께 보내드릴게요!` : contextual.dialogue,
+          body: replyBody,
           paper, giftId, claimed: false,
           date: `12월 ${state.stats.day}일`,
           read: false, direction: 'in'
         });
-        playSuccessChord(); showToast(`${m.name}에게서 답장과 선물이 왔어요!`); saveState(); updateHUD();
+        playSuccessChord(); showToast(giftId ? `${m.name}에게서 답장과 선물이 왔어요!` : `${m.name}에게서 답장이 왔어요!`); saveState(); updateHUD();
       }, 2200);
+    }
+    // ---- 호감도: 하루 4점까지, 단계가 오르면 알림, 단짝이 되면 특별 편지 ----
+    const AFFINITY_DAILY_CAP = 4;
+    const GIFT_CHANCE_BY_TIER = [0.3, 0.4, 0.5, 0.6, 0.7];
+    function getTierIndex(id) { return Math.min(4, Math.floor((state.memories[id]?.affinity || 0) / 2)); }
+    function addAffinity(id, n = 1) {
+      const mem = state.memories[id] || (state.memories[id] = { affinity: 0, talkedCount: 0 });
+      const today = new Date().toDateString();
+      if (mem.gainDay !== today) { mem.gainDay = today; mem.gainToday = 0; }
+      if (mem.gainToday >= AFFINITY_DAILY_CAP) return false;
+      const before = getTierIndex(id);
+      mem.affinity = (mem.affinity || 0) + n; mem.gainToday += n;
+      const after = getTierIndex(id);
+      if (after > before) onTierUp(id, after);
+      return true;
+    }
+    function onTierUp(id, tier) {
+      const m = RESIDENTS_MASTER.find(x => x.id === id);
+      if (!m) return;
+      showToast(`${m.name}님과 더 가까워졌어요! (${RELATION_TIERS[tier]})`);
+      const sid = 'l_special_' + id;
+      if (tier === 4 && m.special && !state.letters.some(l => l.id === sid)) {
+        state.letters.push({
+          id: sid, fromId: id, toId: 'player', title: `${m.name}의 특별한 편지`,
+          body: m.special.body, paper: 'classic', giftId: m.special.gift, claimed: false,
+          date: `12월 ${state.stats.day}일`, read: false, direction: 'in'
+        });
+      }
     }
     function claimLetterGift(id) {
       const l = state.letters.find(x => x.id === id);
       if (!l || l.claimed || !l.giftId) return;
+      if (String(l.id).startsWith('l_rep_')) addAffinity(l.fromId, 1);
       l.claimed = true; state.inventory[l.giftId] = (state.inventory[l.giftId] || 0) + 1;
       playSuccessChord(); showToast(`${DECORATIONS.find(d=>d.id===l.giftId)?.name} 획득!`);
       saveState(); renderMailboxModal(document.getElementById('modalContent'));
@@ -3834,7 +3974,7 @@
       const rs = getRenderState();
       document.getElementById('hudVillageName').textContent = rs.player.villageName || '눈꽃 겨울 마을';
       document.getElementById('hudDate').textContent = `DEC ${rs.stats.day}`;
-      document.getElementById('hudResidentCount').textContent = `${state.onboarded ? state.residents.length : showcaseState.residents.length}/5`;
+      document.getElementById('hudResidentCount').textContent = `${state.onboarded ? state.residents.length : showcaseState.residents.length}/${RESIDENTS_MASTER.length}`;
       document.getElementById('hudFishCount').textContent = `${Object.keys(state.fishLog || {}).length}/${FISH_CATALOG.length}`;
       const unread = state.letters.filter(l => l.direction === 'in' && !l.read).length;
       document.getElementById('hudUnreadCount').textContent = unread;
@@ -3887,7 +4027,8 @@
         butter: () => state.stats.lettersSent >= 1,
         cinnamon: () => state.stats.decosPlaced >= 1,
         moss: () => state.stats.talks >= 3,
-        luna: () => state.stats.visitedNight && !!state.player.house
+        luna: () => state.stats.visitedNight && !!state.player.house,
+        tom: () => state.stats.lettersSent >= 3
       };
       RESIDENTS_MASTER.forEach(m => {
         if (state.residents.some(r => r.id === m.id) || !conds[m.id]()) return;
@@ -3896,7 +4037,7 @@
           outer: for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) if (state.tiles[y][x].type === 'empty') { tx = x; ty = y; break outer; }
         }
         state.tiles[ty][tx].type = 'resident_house';
-        const spot = [{x:3,y:3},{x:6,y:3},{x:4,y:7},{x:7,y:7},{x:6,y:8}][state.residents.length % 5];
+        const spot = [{x:3,y:3},{x:6,y:3},{x:4,y:7},{x:7,y:7},{x:6,y:8},{x:5,y:6}][state.residents.length % 6];
         state.residents.push({ id: m.id, houseX: tx, houseY: ty, x: spot.x, y: spot.y });
         state.memories[m.id] = { affinity: 1, talkedCount: 0 };
         terrainCache.dirty = true;
